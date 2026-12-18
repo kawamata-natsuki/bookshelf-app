@@ -16,8 +16,6 @@ return new class extends Migration
             $table->unsignedTinyInteger('rating')->comment('Rating from 1 to 5');
             $table->text('comment');
             $table->timestamps();
-
-            $table->unique(['user_id', 'book_id']);
         });
 
         DB::statement(

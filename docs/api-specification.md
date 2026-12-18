@@ -127,8 +127,8 @@ GET /api/v1/books
 | デフォルトの並び順 | created_atの降順。同値の場合はidの降順 |
 | 検索結果が0件の場合 | HTTP 200を返し、dataを空配列とする |
 | 最終ページを超えるページ番号が指定された場合 | HTTP 200を返し、dataを空配列とする |
-| 平均評価 | 小数点以下第2位を四捨五入し、小数点以下第1位までとする（確認中） |
-| レビューが存在しない場合 | avg_ratingをnull、review_countを0とする |
+| 平均評価 | 小数点以下第3位を四捨五入し、小数点以下第2位までの数値を返す |
+| レビューが存在しない場合 | reviews_avg_ratingをnull、reviews_countを0とする |
 
 #### レスポンス
 成功時（HTTP 200）のレスポンス例
@@ -158,8 +158,8 @@ GET /api/v1/books
                     "name": "技術書"
                 }
             ],
-            "avg_rating": 4,
-            "review_count": 2
+            "reviews_avg_rating": 4,
+            "reviews_count": 2
         },
         {
             "id": 2,
@@ -175,8 +175,8 @@ GET /api/v1/books
                     "name": "プログラミング"
                 }
             ],
-            "avg_rating": null,
-            "review_count": 0
+            "reviews_avg_rating": null,
+            "reviews_count": 0
         }
     ],
     "links": {
@@ -236,8 +236,8 @@ GET /api/v1/books
 | data[].genres | array | ジャンル一覧 |
 | data[].genres[].id | integer | ジャンルID |
 | data[].genres[].name | string | ジャンル名 |
-| data[].avg_rating | number / null | 平均評価（レビューがない場合はnull） |
-| data[].review_count | integer | レビュー件数（0以上） |
+| data[].reviews_avg_rating | number / null | 平均評価（レビューがない場合はnull） |
+| data[].reviews_count | integer | レビュー件数（0以上） |
 | links | object | ページネーションリンク |
 | meta | object | ページネーション情報 |
 
@@ -270,8 +270,8 @@ GET /api/v1/books/{book}
 | 書籍の存在確認 | ルートモデルバインディングを使用する |
 | 書籍IDが不正な場合 | HTTP 404を返す |
 | 指定された書籍が存在しない場合 | HTTP 404を返す |
-| 平均評価 | 小数点以下第2位を四捨五入し、小数点以下第1位までとする（確認中） |
-| レビューが存在しない場合 | avg_ratingをnull、review_countを0、reviewsを空配列とする |
+| 平均評価 | 小数点以下第3位を四捨五入し、小数点以下第2位までの数値を返す |
+| レビューが存在しない場合 | reviews_avg_ratingをnull、reviews_countを0、reviewsを空配列とする |
 | レビューの並び順 | created_atの降順。同値の場合はidの降順 |
 | レビューの取得件数 | 対象書籍に紐づく全件を取得する |
 | レビュー投稿者名 | reviews.user_idに紐づくusers.nameを取得する |
@@ -300,8 +300,8 @@ GET /api/v1/books/{book}
                 "name": "技術書"
             }
         ],
-        "avg_rating": 4,
-        "review_count": 2,
+        "reviews_avg_rating": 4,
+        "reviews_count": 2,
         "reviews": [
             {
                 "id": 1,
@@ -341,8 +341,8 @@ GET /api/v1/books/{book}
 | data.genres | array | ジャンル一覧 |
 | data.genres[].id | integer | ジャンルID |
 | data.genres[].name | string | ジャンル名 |
-| data.avg_rating | number / null | 平均評価（レビューがない場合はnull） |
-| data.review_count | integer | レビュー件数（0以上） |
+| data.reviews_avg_rating | number / null | 平均評価（レビューがない場合はnull） |
+| data.reviews_count | integer | レビュー件数（0以上） |
 | data.reviews | array | レビュー一覧（レビューがない場合は空配列） |
 | data.reviews[].id | integer | レビューID |
 | data.reviews[].user_name | string | 投稿者名 |

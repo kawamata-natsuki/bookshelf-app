@@ -84,10 +84,9 @@ erDiagram
     bigint book_id PK,FK "UNSIGNED, NOT NULL, ON DELETE CASCADE"
     bigint genre_id PK,FK "UNSIGNED, NOT NULL, ON DELETE RESTRICT"
   }
-  %% TODO: レビューの重複投稿確認
   reviews {
     bigint id PK "UNSIGNED, NOT NULL, AUTO_INCREMENT"
-    bigint user_id FK "UNSIGNED, NOT NULL, 複合UNIQUE(user_id, book_id)"
+    bigint user_id FK "UNSIGNED, NOT NULL"
     bigint book_id FK "UNSIGNED, NOT NULL, ON DELETE CASCADE"
     tinyint rating "UNSIGNED, NOT NULL, CHECK (rating BETWEEN 1 AND 5)"
     text comment "NOT NULL"
