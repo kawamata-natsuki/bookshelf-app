@@ -21,9 +21,12 @@ Route::get('/ranking', fn () => abort(501))
 
 // 認証必須ルート
 Route::middleware('auth')->group(function () {
-    // TODO: 書籍登録機能実装時に置き換える
-    Route::get('/books/create', fn () => abort(501))
+    Route::get('/books/create', [BookController::class, 'create'])
         ->name('books.create');
+
+    // TODO: 書籍登録機能実装時に置き換える
+    Route::post('/books', fn () => abort(501))
+        ->name('books.store');
 
     // TODO: 書籍編集機能実装時に置き換える
     Route::get('/books/{book}/edit', fn () => abort(501))

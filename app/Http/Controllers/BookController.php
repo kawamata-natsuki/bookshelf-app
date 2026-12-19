@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use App\Models\Genre;
 use Illuminate\Contracts\View\View;
 
 class BookController extends Controller
@@ -26,5 +27,14 @@ class BookController extends Controller
         ]);
 
         return view('books.show', compact('book'));
+    }
+
+    public function create(): View
+    {
+        $genres = Genre::select('id', 'name')
+            ->orderBy('id')
+            ->get();
+
+        return view('books.create', compact('genres'));
     }
 }
