@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,5 +44,17 @@ class Book extends Model
     public function favoritedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
+    }
+
+    // レビューの平均評価を取得項目に追加
+    public function scopeWithAvgRating(Builder $query): Builder
+    {
+        return $query->withAvg('reviews', 'rating');
+    }
+
+    // 最新順に並び替え
+    public function scopeLatestFirst(Builder $query): Builder
+    {
+        return $query->latest()->orderByDesc('id');
     }
 }
