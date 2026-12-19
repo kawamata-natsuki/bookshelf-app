@@ -10,9 +10,8 @@ class BookController extends Controller
     public function index(): View
     {
         $books = Book::with('genres')
-            ->withAvg('reviews', 'rating')
-            ->latest()
-            ->orderByDesc('id')
+            ->withAvgRating()
+            ->latestFirst()
             ->paginate(10);
 
         return view('books.index', compact('books'));
