@@ -3,31 +3,61 @@
 use App\Http\Controllers\BookController;
 use Illuminate\Support\Facades\Route;
 
+// 公開ルート
 Route::redirect('/', '/books');
 
 // 書籍一覧
 Route::get('/books', [BookController::class, 'index'])
     ->name('books.index');
 
-// TODO: 書籍登録機能実装時に置き換える
-Route::get('/books/create', fn () => abort(501))
-    ->name('books.create')
-    ->middleware('auth');
-
-// TODO: 書籍詳細機能実装時に置き換える
-Route::get('/books/{book}', fn () => abort(501))
+// 書籍詳細
+Route::get('/books/{book}', [BookController::class, 'show'])
+    ->whereNumber('book')
     ->name('books.show');
 
 // TODO: ランキング機能実装時に置き換える
 Route::get('/ranking', fn () => abort(501))
     ->name('ranking.index');
 
-// TODO: お気に入り一覧機能実装時に置き換える
-Route::get('/favorites', fn () => abort(501))
-    ->name('favorites.index')
-    ->middleware('auth');
+// 認証必須ルート
+Route::middleware('auth')->group(function () {
+    // TODO: 書籍登録機能実装時に置き換える
+    Route::get('/books/create', fn () => abort(501))
+        ->name('books.create');
 
-// TODO: ジャンル一覧機能実装時に置き換える
-Route::get('/genres', fn () => abort(501))
-    ->name('genres.index')
-    ->middleware('auth');
+    // TODO: 書籍編集機能実装時に置き換える
+    Route::get('/books/{book}/edit', fn () => abort(501))
+        ->name('books.edit');
+
+    // TODO: 書籍削除機能実装時に置き換える
+    Route::delete('/books/{book}', fn () => abort(501))
+        ->name('books.destroy');
+
+    // TODO: レビュー投稿機能実装時に置き換える
+    Route::post('/books/{book}/reviews', fn () => abort(501))
+        ->name('reviews.store');
+
+    // TODO: レビュー編集機能実装時に置き換える
+    Route::get('/reviews/{review}/edit', fn () => abort(501))
+        ->name('reviews.edit');
+
+    // TODO: レビュー削除機能実装時に置き換える
+    Route::delete('/reviews/{review}', fn () => abort(501))
+        ->name('reviews.destroy');
+
+    // TODO: いいね機能実装時に置き換える
+    Route::post('/reviews/{review}/like', fn () => abort(501))
+        ->name('reviews.like');
+
+    // TODO: お気に入り一覧機能実装時に置き換える
+    Route::get('/favorites', fn () => abort(501))
+        ->name('favorites.index');
+
+    // TODO: お気に入り機能実装時に置き換える
+    Route::post('/books/{book}/favorites', fn () => abort(501))
+        ->name('favorites.toggle');
+
+    // TODO: ジャンル一覧機能実装時に置き換える
+    Route::get('/genres', fn () => abort(501))
+        ->name('genres.index');
+});

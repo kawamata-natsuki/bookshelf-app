@@ -16,4 +16,15 @@ class BookController extends Controller
 
         return view('books.index', compact('books'));
     }
+
+    public function show(Book $book): View
+    {
+        $book->load([
+            'genres',
+            'reviews.user:id,name',
+            'reviews.likedByUsers:id',
+        ]);
+
+        return view('books.show', compact('book'));
+    }
 }
