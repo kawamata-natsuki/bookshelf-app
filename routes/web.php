@@ -61,8 +61,9 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('review')
         ->name('reviews.update');
 
-    // TODO: レビュー削除機能実装時に置き換える
-    Route::delete('/reviews/{review}', fn () => abort(501))
+    // レビュー削除
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
+        ->whereNumber('review')
         ->name('reviews.destroy');
 
     // TODO: いいね機能実装時に置き換える

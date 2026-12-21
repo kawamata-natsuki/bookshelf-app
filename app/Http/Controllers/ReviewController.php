@@ -63,4 +63,21 @@ class ReviewController extends Controller
             ->route('books.show', $review->book_id)
             ->with('success', 'レビューを更新しました。');
     }
+
+    /**
+     * レビューを削除し、書籍詳細画面へリダイレクトする。
+     *
+     * @param  Review  $review  削除対象のレビュー
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
+     */
+    public function destroy(Review $review): RedirectResponse
+    {
+        $this->authorize('delete', $review);
+
+        $review->delete();
+
+        return redirect()
+            ->route('books.show', $review->book_id)
+            ->with('success', 'レビューを削除しました。');
+    }
 }
