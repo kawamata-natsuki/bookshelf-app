@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 // 公開ルート
@@ -44,8 +45,9 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('book')
         ->name('books.destroy');
 
-    // TODO: レビュー投稿機能実装時に置き換える
-    Route::post('/books/{book}/reviews', fn () => abort(501))
+    // レビュー投稿
+    Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])
+        ->whereNumber('book')
         ->name('reviews.store');
 
     // TODO: レビュー編集機能実装時に置き換える
