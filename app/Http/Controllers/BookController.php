@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
 use Illuminate\Contracts\View\View;
@@ -36,5 +37,11 @@ class BookController extends Controller
             ->get();
 
         return view('books.create', compact('genres'));
+    }
+
+    public function store(StoreBookRequest $request)
+    {
+        // TODO: 書籍登録処理を実装する
+        abort(501);
     }
 }
