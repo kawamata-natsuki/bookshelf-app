@@ -115,4 +115,21 @@ class BookController extends Controller
             ->route('books.show', $updatedBook)
             ->with('success', '書籍情報を更新しました。');
     }
+
+    /**
+     * 書籍を削除し、書籍一覧画面へリダイレクトする。
+     *
+     * @param  Book  $book  削除対象の書籍
+     * @return RedirectResponse 書籍一覧画面へのリダイレクト
+     */
+    public function destroy(Book $book): RedirectResponse
+    {
+        $this->authorize('delete', $book);
+
+        $book->delete();
+
+        return redirect()
+            ->route('books.index')
+            ->with('success', '書籍を削除しました。');
+    }
 }
