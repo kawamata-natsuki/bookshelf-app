@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Services\BookService;
@@ -71,5 +72,47 @@ class BookController extends Controller
         return redirect()
             ->route('books.show', $book)
             ->with('success', '書籍を登録しました。');
+    }
+
+    /**
+     * 書籍情報と全ジャンルを取得し、書籍編集画面を表示する。
+     *
+     * @param  Book  $book  編集対象の書籍
+     * @return View 書籍編集画面
+     */
+    public function edit(Book $book): View
+    {
+        $this->authorize('update', $book);
+
+        $book->load('genres');
+
+        $genres = Genre::select('id', 'name')
+            ->orderBy('id')
+            ->get();
+
+        return view('books.edit', compact('book', 'genres'));
+    }
+
+    /**
+     * 書籍情報を更新し、書籍詳細画面へリダイレクトする。
+     *
+     * @param  UpdateBookRequest  $request  書籍更新リクエスト
+     * @param  Book  $book  更新対象の書籍
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
+     */
+    public function update(UpdateBookRequest $request, Book $book): RedirectResponse
+    {
+        $bookData = $request->safe()->except(['genres']);
+        $genreIds = $request->validated('genres');
+
+        $updatedBook = $this->bookService->update(
+            $book,
+            $bookData,
+            $genreIds,
+        );
+
+        return redirect()
+            ->route('books.show', $updatedBook)
+            ->with('success', '書籍情報を更新しました。');
     }
 }

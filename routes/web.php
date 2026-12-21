@@ -29,9 +29,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/books', [BookController::class, 'store'])
         ->name('books.store');
 
-    // TODO: 書籍編集機能実装時に置き換える
-    Route::get('/books/{book}/edit', fn () => abort(501))
+    // 書籍編集画面
+    Route::get('/books/{book}/edit', [BookController::class, 'edit'])
+        ->whereNumber('book')
         ->name('books.edit');
+
+    // TODO: 書籍編集機能実装時に置き換える
+    Route::put('/books/{book}', [BookController::class, 'update'])
+        ->whereNumber('book')
+        ->name('books.update');
 
     // TODO: 書籍削除機能実装時に置き換える
     Route::delete('/books/{book}', fn () => abort(501))
