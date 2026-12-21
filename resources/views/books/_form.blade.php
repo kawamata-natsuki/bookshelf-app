@@ -1,5 +1,6 @@
 @php
     $bookGenreIds = isset($book) ? $book->genres->pluck('id')->toArray() : [];
+    $selectedGenreIds = session()->hasOldInput() ? old('genres', []) : $bookGenreIds;
 @endphp
 
 @csrf
@@ -98,7 +99,7 @@
                         <label class="inline-flex items-center cursor-pointer hover:bg-gray-100 p-2 rounded">
                             <input type="checkbox" name="genres[]" value="{{ $genre->id }}"
                                 class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
-                                @if (in_array($genre->id, old('genres', $bookGenreIds))) checked @endif>
+                                @if (in_array($genre->id, $selectedGenreIds)) checked @endif>
                             <span class="ml-2 text-sm text-gray-700">{{ $genre->name }}</span>
                         </label>
                     @endforeach
