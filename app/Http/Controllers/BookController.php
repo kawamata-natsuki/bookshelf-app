@@ -93,9 +93,26 @@ class BookController extends Controller
         return view('books.edit', compact('book', 'genres'));
     }
 
-    public function update(UpdateBookRequest $request, Book $book)
+    /**
+     * 書籍情報を更新し、書籍詳細画面へリダイレクトする。
+     *
+     * @param  UpdateBookRequest  $request  書籍更新リクエスト
+     * @param  Book  $book  更新対象の書籍
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
+     */
+    public function update(UpdateBookRequest $request, Book $book): RedirectResponse
     {
-        // TODO: 書籍更新処理を実装する
-        abort(501);
+        $bookData = $request->safe()->except(['genres']);
+        $genreIds = $request->validated('genres');
+
+        $updatedBook = $this->bookService->update(
+            $book,
+            $bookData,
+            $genreIds,
+        );
+
+        return redirect()
+            ->route('books.show', $updatedBook)
+            ->with('success', '書籍情報を更新しました。');
     }
 }
