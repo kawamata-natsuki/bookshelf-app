@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
@@ -70,12 +71,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/reviews/{review}/like', fn () => abort(501))
         ->name('reviews.like');
 
-    // TODO: お気に入り一覧機能実装時に置き換える
-    Route::get('/favorites', fn () => abort(501))
+    // お気に入り一覧画面
+    Route::get('/favorites', [FavoriteController::class, 'index'])
         ->name('favorites.index');
 
-    // TODO: お気に入り機能実装時に置き換える
-    Route::post('/books/{book}/favorites', fn () => abort(501))
+    // お気に入り登録・解除
+    Route::post('/books/{book}/favorites', [FavoriteController::class, 'toggle'])
+        ->whereNumber('book')
         ->name('favorites.toggle');
 
     // TODO: ジャンル一覧機能実装時に置き換える
