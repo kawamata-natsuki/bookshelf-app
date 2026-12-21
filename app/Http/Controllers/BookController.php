@@ -2,11 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookRequest;
 use App\Models\Book;
+use App\Models\Genre;
+use App\Services\BookService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class BookController extends Controller
 {
+    public function __construct(
+        private readonly BookService $bookService
+    ) {}
+
     public function index(): View
     {
         $books = Book::with('genres')
@@ -26,5 +34,42 @@ class BookController extends Controller
         ]);
 
         return view('books.show', compact('book'));
+    }
+
+    /**
+     * 全ジャンルを取得し、書籍登録画面を表示する。
+     *
+     * @return View 書籍登録画面
+     */
+    public function create(): View
+    {
+        $genres = Genre::select('id', 'name')
+            ->orderBy('id')
+            ->get();
+
+        return view('books.create', compact('genres'));
+    }
+
+    /**
+     * 書籍を登録し、書籍詳細画面へリダイレクトする。
+     *
+     * @param  StoreBookRequest  $request  書籍登録リクエスト
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
+     */
+    public function store(StoreBookRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $bookData = $request->safe()->except(['genres']);
+        $genreIds = $request->validated('genres');
+
+        $book = $this->bookService->create(
+            $user,
+            $bookData,
+            $genreIds
+        );
+
+        return redirect()
+            ->route('books.show', $book)
+            ->with('success', '書籍を登録しました。');
     }
 }
