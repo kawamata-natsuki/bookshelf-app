@@ -26,4 +26,23 @@ class BookService
             return $book;
         });
     }
+
+    /**
+     * 書籍情報を更新し、指定されたジャンルと同期する。
+     *
+     * @param  Book  $book  更新対象の書籍
+     * @param  array  $bookData  書籍の更新情報
+     * @param  array  $genreIds  同期するジャンルIDの配列
+     * @return Book 更新された書籍
+     */
+    public function update(Book $book, array $bookData, array $genreIds): Book
+    {
+        return DB::transaction(function () use ($book, $bookData, $genreIds) {
+            $book->update($bookData);
+
+            $book->genres()->sync($genreIds);
+
+            return $book;
+        });
+    }
 }
