@@ -34,13 +34,14 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('book')
         ->name('books.edit');
 
-    // TODO: 書籍編集機能実装時に置き換える
+    // 書籍更新
     Route::put('/books/{book}', [BookController::class, 'update'])
         ->whereNumber('book')
         ->name('books.update');
 
-    // TODO: 書籍削除機能実装時に置き換える
-    Route::delete('/books/{book}', fn () => abort(501))
+    // 書籍削除
+    Route::delete('/books/{book}', [BookController::class, 'destroy'])
+        ->whereNumber('book')
         ->name('books.destroy');
 
     // TODO: レビュー投稿機能実装時に置き換える
