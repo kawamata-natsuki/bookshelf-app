@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreBookRequest;
+use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
 use App\Services\BookService;
@@ -90,5 +91,11 @@ class BookController extends Controller
             ->get();
 
         return view('books.edit', compact('book', 'genres'));
+    }
+
+    public function update(UpdateBookRequest $request, Book $book)
+    {
+        // TODO: 書籍更新処理を実装する
+        abort(501);
     }
 }
