@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 // 公開ルート
+
 Route::redirect('/', '/books');
 
 // 書籍一覧
@@ -44,16 +46,24 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('book')
         ->name('books.destroy');
 
-    // TODO: レビュー投稿機能実装時に置き換える
-    Route::post('/books/{book}/reviews', fn () => abort(501))
+    // レビュー投稿
+    Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])
+        ->whereNumber('book')
         ->name('reviews.store');
 
-    // TODO: レビュー編集機能実装時に置き換える
-    Route::get('/reviews/{review}/edit', fn () => abort(501))
+    // レビュー編集画面
+    Route::get('/reviews/{review}/edit', [ReviewController::class, 'edit'])
+        ->whereNumber('review')
         ->name('reviews.edit');
 
-    // TODO: レビュー削除機能実装時に置き換える
-    Route::delete('/reviews/{review}', fn () => abort(501))
+    // レビュー更新
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])
+        ->whereNumber('review')
+        ->name('reviews.update');
+
+    // レビュー削除
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])
+        ->whereNumber('review')
         ->name('reviews.destroy');
 
     // TODO: いいね機能実装時に置き換える
