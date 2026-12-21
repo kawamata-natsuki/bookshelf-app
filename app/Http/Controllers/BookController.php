@@ -72,4 +72,23 @@ class BookController extends Controller
             ->route('books.show', $book)
             ->with('success', '書籍を登録しました。');
     }
+
+    /**
+     * 書籍情報と全ジャンルを取得し、書籍編集画面を表示する。
+     *
+     * @param  Book  $book  編集対象の書籍
+     * @return View 書籍編集画面
+     */
+    public function edit(Book $book): View
+    {
+        $this->authorize('update', $book);
+
+        $book->load('genres');
+
+        $genres = Genre::select('id', 'name')
+            ->orderBy('id')
+            ->get();
+
+        return view('books.edit', compact('book', 'genres'));
+    }
 }
