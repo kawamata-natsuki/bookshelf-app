@@ -100,7 +100,7 @@
                             <input type="checkbox" name="genres[]" value="{{ $genre->id }}"
                                 class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
                                 @if (in_array($genre->id, $selectedGenreIds)) checked @endif>
-                            <span class="ml-2 text-sm text-gray-700">{{ $genre->name }}</span>
+                            <span class="ml-2 text-sm text-gray-700 min-w-0 break-all">{{ $genre->name }}</span>
                         </label>
                     @endforeach
                 </div>

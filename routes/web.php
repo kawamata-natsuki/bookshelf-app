@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\GenreController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use Illuminate\Support\Facades\Route;
@@ -82,7 +83,35 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('book')
         ->name('favorites.toggle');
 
-    // TODO: ジャンル一覧機能実装時に置き換える
-    Route::get('/genres', fn () => abort(501))
+    // ジャンル一覧画面
+    Route::get('/genres', [GenreController::class, 'index'])
         ->name('genres.index');
+
+    // ジャンル登録
+    Route::post('/genres', [GenreController::class, 'store'])
+        ->name('genres.store');
+
+    // ジャンル登録画面
+    Route::get('/genres/create', [GenreController::class, 'create'])
+        ->name('genres.create');
+
+    // ジャンル詳細画面
+    Route::get('/genres/{genre}', [GenreController::class, 'show'])
+        ->whereNumber('genre')
+        ->name('genres.show');
+
+    // ジャンル更新
+    Route::put('/genres/{genre}', [GenreController::class, 'update'])
+        ->whereNumber('genre')
+        ->name('genres.update');
+
+    // ジャンル削除
+    Route::delete('/genres/{genre}', [GenreController::class, 'destroy'])
+        ->whereNumber('genre')
+        ->name('genres.destroy');
+
+    // ジャンル編集画面
+    Route::get('/genres/{genre}/edit', [GenreController::class, 'edit'])
+        ->whereNumber('genre')
+        ->name('genres.edit');
 });

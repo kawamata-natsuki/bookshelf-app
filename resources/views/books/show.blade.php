@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight break-all">
             {{ $book->title }}
         </h2>
     </x-slot>
@@ -25,9 +25,9 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="md:w-2/3">
+                        <div class="md:w-2/3 min-w-0">
                             <div class="flex items-start justify-between mb-4">
-                                <h1 class="text-2xl font-bold">{{ $book->title }}</h1>
+                                <h1 class="text-2xl font-bold min-w-0 break-all">{{ $book->title }}</h1>
 
                                 <!-- お気に入りボタン -->
                                 @auth
@@ -68,7 +68,7 @@
                                 @endauth
                             </div>
 
-                            <p class="text-gray-600 mb-2"><strong>著者:</strong> {{ $book->author }}</p>
+                            <p class="text-gray-600 mb-2 break-all"><strong>著者:</strong> {{ $book->author }}</p>
                             <p class="text-gray-600 mb-2"><strong>ISBN:</strong> {{ $book->isbn }}</p>
                             <p class="text-gray-600 mb-2"><strong>出版日:</strong>
                                 {{ $book->published_date->format('Y-m-d') }}</p>
@@ -82,7 +82,7 @@
                             @if ($book->description)
                                 <div class="mb-4">
                                     <strong>説明:</strong>
-                                    <p class="mt-2 text-gray-700">{{ $book->description }}</p>
+                                    <p class="mt-2 text-gray-700 break-words">{{ $book->description }}</p>
                                 </div>
                             @endif
 
@@ -165,17 +165,17 @@
                                 @foreach ($book->reviews as $review)
                                     <div class="border rounded-lg p-4">
                                         <div class="flex items-center justify-between mb-2">
-                                            <div>
-                                                <span class="font-semibold">{{ $review->user->name }}</span>
+                                            <div class="min-w-0">
+                                                <span class="font-semibold break-all">{{ $review->user->name }}</span>
                                                 <span class="text-yellow-500 ml-2">
                                                     {{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}
                                                 </span>
                                             </div>
                                             <span
-                                                class="text-sm text-gray-500">{{ $review->created_at->format('Y/m/d') }}</span>
+                                                class="text-sm text-gray-500 shrink-0 ml-2">{{ $review->created_at->format('Y/m/d') }}</span>
                                         </div>
                                         @if ($review->comment)
-                                            <p class="text-gray-700">{{ $review->comment }}</p>
+                                            <p class="text-gray-700 break-words">{{ $review->comment }}</p>
                                         @endif
 
                                         <div class="mt-3 flex items-center justify-between">
