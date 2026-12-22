@@ -16,6 +16,10 @@ return [
 
     'home' => '/books',
 
+    'redirects' => [
+        'logout' => '/login',
+    ],
+
     'prefix' => '',
 
     'domain' => null,
