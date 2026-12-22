@@ -87,8 +87,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/genres', [GenreController::class, 'index'])
         ->name('genres.index');
 
-    // TODO: ジャンル作成機能追加後に置き換え
-    Route::post('/genres', fn () => abort(501))
+    // ジャンル登録
+    Route::post('/genres', [GenreController::class, 'store'])
         ->name('genres.store');
 
     // ジャンル登録画面
@@ -100,13 +100,13 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('genre')
         ->name('genres.show');
 
-    // TODO: ジャンル更新機能実装後に置き換え
-    Route::put('/genres/{genre}', fn () => abort(501))
+    // ジャンル更新
+    Route::put('/genres/{genre}', [GenreController::class, 'update'])
         ->whereNumber('genre')
         ->name('genres.update');
 
-    // TODO: ジャンル削除機能実装後に置き換え
-    Route::delete('/genres/{genre}', fn () => abort(501))
+    // ジャンル削除
+    Route::delete('/genres/{genre}', [GenreController::class, 'destroy'])
         ->whereNumber('genre')
         ->name('genres.destroy');
 

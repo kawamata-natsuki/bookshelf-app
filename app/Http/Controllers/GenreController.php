@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreGenreRequest;
+use App\Http\Requests\UpdateGenreRequest;
 use App\Models\Genre;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 
 class GenreController extends Controller
 {
@@ -49,11 +51,18 @@ class GenreController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * ジャンルを登録し、ジャンル一覧画面へリダイレクトする。
+     *
+     * @param  StoreGenreRequest  $request  ジャンル登録リクエスト
+     * @return RedirectResponse ジャンル一覧画面へのリダイレクト
      */
-    public function store(Request $request)
+    public function store(StoreGenreRequest $request): RedirectResponse
     {
-        //
+        Genre::create($request->validated());
+
+        return redirect()
+            ->route('genres.index')
+            ->with('success', 'ジャンルを作成しました。');
     }
 
     /**
@@ -68,18 +77,39 @@ class GenreController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * ジャンルを更新し、ジャンル一覧画面へリダイレクトする。
+     *
+     * @param  UpdateGenreRequest  $request  ジャンル更新リクエスト
+     * @param  Genre  $genre  更新対象のジャンル
+     * @return RedirectResponse ジャンル一覧画面へのリダイレクト
      */
-    public function update(Request $request, Genre $genre)
+    public function update(UpdateGenreRequest $request, Genre $genre): RedirectResponse
     {
-        //
+        $genre->update($request->validated());
+
+        return redirect()
+            ->route('genres.index')
+            ->with('success', 'ジャンルを更新しました。');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * ジャンルを削除し、ジャンル一覧画面へリダイレクトする。
+     *
+     * @param  Genre  $genre  削除対象のジャンル
+     * @return RedirectResponse ジャンル一覧画面へのリダイレクト
      */
-    public function destroy(Genre $genre)
+    public function destroy(Genre $genre): RedirectResponse
     {
-        //
+        if ($genre->books()->exists()) {
+            return redirect()
+                ->route('genres.index')
+                ->with('error', 'このジャンルには書籍が紐付いているため削除できません。');
+        }
+
+        $genre->delete();
+
+        return redirect()
+            ->route('genres.index')
+            ->with('success', 'ジャンルを削除しました。');
     }
 }
