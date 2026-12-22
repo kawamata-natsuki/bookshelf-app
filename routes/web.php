@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\ReviewLikeController;
 use Illuminate\Support\Facades\Route;
 
 // 公開ルート
@@ -67,8 +68,9 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('review')
         ->name('reviews.destroy');
 
-    // TODO: いいね機能実装時に置き換える
-    Route::post('/reviews/{review}/like', fn () => abort(501))
+    // レビューいいね登録・解除
+    Route::post('/reviews/{review}/like', [ReviewLikeController::class, 'toggle'])
+        ->whereNumber('review')
         ->name('reviews.like');
 
     // お気に入り一覧画面
