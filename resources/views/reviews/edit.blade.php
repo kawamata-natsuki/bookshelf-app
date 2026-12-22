@@ -10,7 +10,8 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     <div class="mb-4">
-                        <p class="text-gray-600">書籍: <span class="font-semibold">{{ $review->book->title }}</span></p>
+                        <p class="text-gray-600">書籍: <span
+                                class="font-semibold break-all">{{ $review->book->title }}</span></p>
                     </div>
 
                     <form action="{{ route('reviews.update', $review) }}" method="POST" novalidate>
