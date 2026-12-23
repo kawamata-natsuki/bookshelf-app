@@ -32,16 +32,17 @@
 ### 2.4 共通エラーレスポンス
 #### 422 バリデーションエラー
 - バリデーションエラーメッセージは日本語で統一する。
+- messageキーには共通メッセージ「入力内容に誤りがあります。」を格納する。
 - バリデーションエラーの詳細はerrorsキーに項目ごとに格納する。
 ```json
 {
-    "message": "タイトルと著者は必須です。",
+    "message": "入力内容に誤りがあります。",
     "errors": {
         "title": [
             "タイトルは必須です。"
         ],
         "author": [
-            "著者は必須です。"
+            "著者名は必須です。"
         ]
     }
 }
@@ -107,6 +108,7 @@ GET /api/v1/books
 | keyword | string | × | null | 検索キーワード |
 | genre | integer | × | null | ジャンルID |
 | page | integer | × | 1 | ページ番号 |
+| per_page | integer | × | 10 | 1ページあたりの取得件数 |
 
 #### バリデーションルール
 | パラメータ名 | バリデーションルール |
@@ -114,6 +116,7 @@ GET /api/v1/books
 | keyword | nullable, string, max:255 |
 | genre | nullable, integer, exists:genres,id |
 | page | sometimes, integer, min:1 |
+| per_page | sometimes, integer, between:1,100 |
 
 #### 検索・取得仕様
 
@@ -123,7 +126,7 @@ GET /api/v1/books
 | キーワード検索方法 | 部分一致（OR条件） |
 | ジャンル絞り込み | 指定されたジャンルに紐づく書籍を取得する |
 | キーワードとジャンルの同時指定 | AND条件 |
-| 1ページあたりの取得件数 | 10件 |
+| 1ページあたりの取得件数 | デフォルト10件。1〜100件の範囲で指定可能とする |
 | デフォルトの並び順 | created_atの降順。同値の場合はidの降順 |
 | 検索結果が0件の場合 | HTTP 200を返し、dataを空配列とする |
 | 最終ページを超えるページ番号が指定された場合 | HTTP 200を返し、dataを空配列とする |
