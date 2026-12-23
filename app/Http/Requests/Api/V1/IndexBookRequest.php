@@ -27,6 +27,7 @@ class IndexBookRequest extends FormRequest
             'keyword' => ['nullable', 'string', 'max:255'],
             'genre' => ['nullable', 'integer', 'exists:genres,id'],
             'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ];
     }
 
@@ -44,6 +45,8 @@ class IndexBookRequest extends FormRequest
             'genre.exists' => '選択されたジャンルは存在しません。',
             'page.integer' => 'ページは整数で入力してください。',
             'page.min' => 'ページは:min以上の整数で入力してください。',
+            'per_page.integer' => 'ページあたりの件数は整数で入力してください。',
+            'per_page.between' => 'ページあたりの件数は:min〜:maxで入力してください。',
         ];
     }
 }

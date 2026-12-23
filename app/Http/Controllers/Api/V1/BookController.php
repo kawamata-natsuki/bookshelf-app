@@ -13,7 +13,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class BookController extends Controller
 {
     /**
-     * 検索条件に一致する書籍を最新順に取得し、10件ずつ返す。
+     * 検索条件に一致する書籍を最新順に取得し、指定された件数でページネーションする。
      *
      * @param  IndexBookRequest  $request  書籍の検索条件を含むリクエスト
      * @return AnonymousResourceCollection ジャンル情報・平均評価・レビュー件数を含む書籍一覧
@@ -22,6 +22,7 @@ class BookController extends Controller
     {
         $keyword = $request->validated('keyword');
         $genreId = $request->validated('genre');
+        $perPage = (int) $request->validated('per_page', 10);
 
         $books = Book::query()
             ->with('genres')
@@ -34,7 +35,7 @@ class BookController extends Controller
                 $query->filterByGenre((int) $genreId);
             })
             ->latestFirst()
-            ->paginate(10)
+            ->paginate($perPage)
             ->withQueryString();
 
         return BookResource::collection($books);
