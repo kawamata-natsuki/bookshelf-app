@@ -57,4 +57,33 @@ class Book extends Model
     {
         return $query->latest()->orderByDesc('id');
     }
+
+    /**
+     * タイトルまたは著者名に指定されたキーワードを含む書籍に絞り込む。
+     *
+     * @param  Builder  $query  書籍のクエリ
+     * @param  string  $keyword  検索キーワード
+     * @return Builder 絞り込み条件を追加したクエリ
+     */
+    public function scopeSearchKeyword(Builder $query, string $keyword): Builder
+    {
+        return $query->where(function (Builder $query) use ($keyword) {
+            $query->where('title', 'like', "%{$keyword}%")
+                ->orWhere('author', 'like', "%{$keyword}%");
+        });
+    }
+
+    /**
+     * 指定されたジャンルに紐づく書籍に絞り込む。
+     *
+     * @param  Builder  $query  書籍のクエリ
+     * @param  int  $genreId  ジャンルID
+     * @return Builder 絞り込み条件を追加したクエリ
+     */
+    public function scopeFilterByGenre(Builder $query, int $genreId): Builder
+    {
+        return $query->whereHas('genres', function (Builder $query) use ($genreId) {
+            $query->where('genres.id', $genreId);
+        });
+    }
 }
