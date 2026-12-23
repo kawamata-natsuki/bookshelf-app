@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
 use Illuminate\Support\Facades\Route;
@@ -20,8 +21,8 @@ Route::get('/books/{book}', [BookController::class, 'show'])
     ->whereNumber('book')
     ->name('books.show');
 
-// TODO: ランキング機能実装時に置き換える
-Route::get('/ranking', fn () => abort(501))
+// ランキング画面
+Route::get('/ranking', [RankingController::class, 'index'])
     ->name('ranking.index');
 
 // 認証必須ルート
