@@ -41,17 +41,29 @@ class BookController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * 指定IDの書籍詳細を取得する。
+     *
+     * @param  Book  $book  対象の書籍
+     * @return BookResource 書籍の詳細情報
      */
-    public function store(Request $request)
+    public function show(Book $book): BookResource
     {
-        //
+        $book->load([
+            'genres',
+            'reviews' => function ($query) {
+                $query->with('user:id,name')
+                    ->latest()
+                    ->orderByDesc('id');
+            },
+        ]);
+
+        $book->loadAvg('reviews', 'rating');
+        $book->loadCount('reviews');
+
+        return new BookResource($book);
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function store(Request $request)
     {
         //
     }

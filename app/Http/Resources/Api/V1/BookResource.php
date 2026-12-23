@@ -28,6 +28,7 @@ class BookResource extends JsonResource
                 ? round((float) $this->reviews_avg_rating, 2)
                 : null,
             'reviews_count' => $this->reviews_count,
+            'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
         ];
     }
 }
