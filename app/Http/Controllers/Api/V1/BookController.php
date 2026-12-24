@@ -4,14 +4,21 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexBookRequest;
+use App\Http\Requests\Api\V1\StoreBookRequest;
 use App\Http\Resources\Api\V1\BookResource;
 use App\Models\Book;
+use App\Models\User;
+use App\Services\BookService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class BookController extends Controller
 {
+    public function __construct(
+        private readonly BookService $bookService
+    ) {}
+
     /**
      * 検索条件に一致する書籍を最新順に取得し、指定された件数でページネーションする。
      *
@@ -64,9 +71,28 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-    public function store(Request $request)
+    /**
+     * 書籍を登録する。
+     *
+     * @param  StoreBookRequest  $request  書籍登録リクエスト
+     * @return BookResource 書籍の登録情報
+     */
+    public function store(StoreBookRequest $request): BookResource
     {
-        //
+        $userId = $request->validated('user_id');
+        $user = User::findOrFail($userId);
+        $bookData = $request->safe()->except(['user_id', 'genre_ids']);
+        $genreIds = $request->validated('genre_ids');
+
+        $book = $this->bookService->create(
+            $user,
+            $bookData,
+            $genreIds
+        );
+
+        $book->load('genres');
+
+        return new BookResource($book);
     }
 
     /**

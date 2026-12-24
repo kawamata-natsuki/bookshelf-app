@@ -17,4 +17,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/books/{book}', [BookController::class, 'show'])
         ->whereNumber('book')
         ->name('books.show');
+
+    // AP03 書籍登録API
+    Route::post('/books', [BookController::class, 'store'])
+        ->name('books.store');
 });
