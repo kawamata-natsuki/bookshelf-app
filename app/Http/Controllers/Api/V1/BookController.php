@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexBookRequest;
 use App\Http\Requests\Api\V1\StoreBookRequest;
+use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Resources\Api\V1\BookResource;
 use App\Models\Book;
 use App\Models\User;
 use App\Services\BookService;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -97,11 +97,29 @@ class BookController extends Controller
     }
 
     /**
-     * Update the specified resource in storage.
+     * 書籍を更新する。
+     *
+     * @param  UpdateBookRequest  $request  書籍更新リクエスト
+     * @param  Book  $book  更新対象の書籍
+     * @return BookResource 書籍の更新情報
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateBookRequest $request, Book $book): BookResource
     {
-        //
+        $bookData = $request->safe()->except(['genre_ids', 'user_id']);
+        $bookData['description'] ??= null;
+        $bookData['image_url'] ??= null;
+
+        $genreIds = $request->validated('genre_ids');
+
+        $updatedBook = $this->bookService->update(
+            $book,
+            $bookData,
+            $genreIds
+        );
+
+        $updatedBook->load('genres');
+
+        return new BookResource($updatedBook);
     }
 
     /**
