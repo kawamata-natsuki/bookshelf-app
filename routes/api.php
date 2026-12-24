@@ -21,4 +21,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     // AP03 書籍登録API
     Route::post('/books', [BookController::class, 'store'])
         ->name('books.store');
+
+    // AP05 書籍削除API
+    Route::delete('/books/{book}', [BookController::class, 'destroy'])
+        ->whereNumber('book')
+        ->name('books.destroy');
 });

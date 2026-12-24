@@ -12,6 +12,7 @@ use App\Services\BookService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class BookController extends Controller
 {
@@ -104,10 +105,15 @@ class BookController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * 書籍を削除する。
+     *
+     * @param  Book  $book  削除対象の書籍
+     * @return Response 削除成功時はHTTP 204（No Content）を返す。
      */
-    public function destroy(string $id)
+    public function destroy(Book $book): Response
     {
-        //
+        $book->delete();
+
+        return response()->noContent();
     }
 }
