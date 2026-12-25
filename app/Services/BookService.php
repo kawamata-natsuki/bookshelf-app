@@ -28,16 +28,22 @@ class BookService
     }
 
     /**
-     * 書籍情報を更新し、指定されたジャンルと同期する。
+     * 書籍情報を更新し、ジャンルを同期する。
+     * 変更後の登録者が指定された場合は、登録者も更新する。
      *
      * @param  Book  $book  更新対象の書籍
      * @param  array  $bookData  書籍の更新情報
      * @param  array  $genreIds  同期するジャンルIDの配列
+     * @param  User|null  $newOwner  変更後の登録者（nullの場合は変更しない）
      * @return Book 更新された書籍
      */
-    public function update(Book $book, array $bookData, array $genreIds): Book
+    public function update(Book $book, array $bookData, array $genreIds, ?User $newOwner = null): Book
     {
-        return DB::transaction(function () use ($book, $bookData, $genreIds) {
+        return DB::transaction(function () use ($book, $bookData, $genreIds, $newOwner) {
+            if ($newOwner !== null) {
+                $book->user()->associate($newOwner);
+            }
+
             $book->update($bookData);
 
             $book->genres()->sync($genreIds);

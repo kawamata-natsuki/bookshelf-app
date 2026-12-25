@@ -73,8 +73,9 @@
 
 #### 基本要件
 - 全APIにおいて認証・認可は行わない。
-- 書籍登録時はリクエストボディにuser_idを必須項目として含める。
-- 書籍更新時はuser_idを更新対象に含めず、書籍登録者の変更は不可とする。
+- 書籍登録・更新時はリクエストボディにuser_idを必須項目として含める。
+- 書籍登録・更新時は、指定されたuser_idを書籍登録者として設定する。
+- 書籍更新時は書籍登録者の変更を許可する。
 
 #### 応用要件（実装予定）
 - 書籍一覧取得・詳細取得は認証不要とする。
@@ -195,7 +196,7 @@ GET /api/v1/books
         "links": [
             {
                 "url": "http://localhost/api/v1/books?page=1",
-                "label": "&laquo; Previous",
+                "label": "前へ",
                 "active": false
             },
             {
@@ -210,7 +211,7 @@ GET /api/v1/books
             },
             {
                 "url": null,
-                "label": "Next &raquo;",
+                "label": "次へ",
                 "active": false
             }
         ],
@@ -491,6 +492,7 @@ PUT /api/v1/books/{book}
 | published_date | string | ○ | - | 出版日（YYYY-MM-DD） |
 | description | string / null | × | null | 説明 |
 | image_url | string / null | × | null | 画像URL |
+| user_id | integer | ○ | - | 更新後の書籍登録者のユーザーID |
 | genre_ids | array | ○ | - | ジャンルIDの配列 |
 | genre_ids[] | integer | ○ | - | ジャンルID |
 
@@ -503,6 +505,7 @@ PUT /api/v1/books/{book}
     "published_date": "2026-08-17",
     "description": "初心者向けのLaravel解説書",
     "image_url": null,
+    "user_id": 1,
     "genre_ids": [2, 3]
 }
 ```
@@ -516,6 +519,7 @@ PUT /api/v1/books/{book}
 | published_date | required, date_format:Y-m-d |
 | description | nullable, string, max:2000 |
 | image_url | nullable, string, url, max:255 |
+| user_id | required, integer, exists:users,id |
 | genre_ids | required, array, min:1 |
 | genre_ids.* | required, integer, distinct, exists:genres,id |
 
@@ -524,10 +528,10 @@ PUT /api/v1/books/{book}
 | --- | --- |
 | 更新対象の書籍 | パスパラメータで指定された書籍IDをもとに、ルートモデルバインディングを使用して取得する。対象の書籍が存在しない場合はHTTP 404を返す |
 | 書籍情報の更新 | リクエストボディで受け取った書籍情報をもとに、booksテーブルの対象レコードを更新する |
-| 書籍登録者の変更 | 書籍登録者の変更は不可とし、booksテーブルのuser_idは更新しない |
+| 書籍登録者の変更 | 指定されたユーザーIDで登録者を更新する |
 | ジャンルの紐づけ | genre_idsで指定されたジャンルIDの一覧と一致するように、book_genreテーブルの対象書籍の紐づけを同期する |
 | 任意項目が未指定の場合 | descriptionおよびimage_urlは、それぞれ未指定の場合にNULLに更新する |
-| トランザクション制御 | 書籍情報の更新とジャンルの紐づけの同期を同一トランザクション内で実行する |
+| トランザクション制御 | 書籍情報の更新、書籍登録者の変更、ジャンルの紐づけの同期を同一トランザクション内で実行する |
 | 更新処理に失敗した場合 | トランザクションをロールバックし、更新処理による変更をすべて取り消す |
 
 #### レスポンス

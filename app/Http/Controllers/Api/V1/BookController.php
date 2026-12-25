@@ -4,14 +4,22 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexBookRequest;
+use App\Http\Requests\Api\V1\StoreBookRequest;
+use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Resources\Api\V1\BookResource;
 use App\Models\Book;
+use App\Models\User;
+use App\Services\BookService;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class BookController extends Controller
 {
+    public function __construct(
+        private readonly BookService $bookService
+    ) {}
+
     /**
      * 検索条件に一致する書籍を最新順に取得し、指定された件数でページネーションする。
      *
@@ -64,24 +72,69 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
-    public function store(Request $request)
+    /**
+     * 書籍を登録する。
+     *
+     * @param  StoreBookRequest  $request  書籍登録リクエスト
+     * @return BookResource 書籍の登録情報
+     */
+    public function store(StoreBookRequest $request): BookResource
     {
-        //
+        $userId = $request->validated('user_id');
+        $user = User::findOrFail($userId);
+        $bookData = $request->safe()->except(['user_id', 'genre_ids']);
+        $genreIds = $request->validated('genre_ids');
+
+        $book = $this->bookService->create(
+            $user,
+            $bookData,
+            $genreIds
+        );
+
+        $book->load('genres');
+
+        return new BookResource($book);
     }
 
     /**
-     * Update the specified resource in storage.
+     * 書籍を更新する。
+     *
+     * @param  UpdateBookRequest  $request  書籍更新リクエスト
+     * @param  Book  $book  更新対象の書籍
+     * @return BookResource 書籍の更新情報
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateBookRequest $request, Book $book): BookResource
     {
-        //
+        $userId = $request->validated('user_id');
+        $user = User::findOrFail($userId);
+        $bookData = $request->safe()->except(['genre_ids', 'user_id']);
+        $bookData['description'] ??= null;
+        $bookData['image_url'] ??= null;
+
+        $genreIds = $request->validated('genre_ids');
+
+        $updatedBook = $this->bookService->update(
+            $book,
+            $bookData,
+            $genreIds,
+            $user
+        );
+
+        $updatedBook->load('genres');
+
+        return new BookResource($updatedBook);
     }
 
     /**
-     * Remove the specified resource from storage.
+     * 書籍を削除する。
+     *
+     * @param  Book  $book  削除対象の書籍
+     * @return Response 削除成功時はHTTP 204（No Content）を返す。
      */
-    public function destroy(string $id)
+    public function destroy(Book $book): Response
     {
-        //
+        $book->delete();
+
+        return response()->noContent();
     }
 }

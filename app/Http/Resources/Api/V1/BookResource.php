@@ -23,11 +23,14 @@ class BookResource extends JsonResource
             'published_date' => $this->published_date->format('Y-m-d'),
             'description' => $this->description,
             'image_url' => $this->image_url,
+            'user_id' => $this->when($request->routeIs('api.v1.books.store'), $this->user_id),
             'genres' => GenreResource::collection($this->whenLoaded('genres')),
-            'reviews_avg_rating' => $this->reviews_avg_rating !== null
-                ? round((float) $this->reviews_avg_rating, 2)
-                : null,
-            'reviews_count' => $this->reviews_count,
+            'reviews_avg_rating' => $this->whenHas('reviews_avg_rating', function ($rating) {
+                return $rating !== null
+                    ? round((float) $rating, 2)
+                    : null;
+            }),
+            'reviews_count' => $this->whenCounted('reviews'),
             'reviews' => ReviewResource::collection($this->whenLoaded('reviews')),
         ];
     }
