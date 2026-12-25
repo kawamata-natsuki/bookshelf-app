@@ -26,8 +26,9 @@ class UpdateBookRequest extends FormRequest
      */
     public function rules(): array
     {
-        // TODO: ヒアリング回答後、user_idのバリデーション要否を確定する。
-        return $this->bookRules('genre_ids', $this->route('book'));
+        return array_merge($this->bookRules('genre_ids', $this->route('book')), [
+            'user_id' => ['required', 'integer', 'exists:users,id'],
+        ]);
     }
 
     /**
@@ -37,6 +38,10 @@ class UpdateBookRequest extends FormRequest
      */
     public function messages(): array
     {
-        return $this->bookMessages('genre_ids');
+        return array_merge($this->bookMessages('genre_ids'), [
+            'user_id.required' => 'ユーザーIDは必須です。',
+            'user_id.integer' => 'ユーザーIDは整数で指定してください。',
+            'user_id.exists' => '指定されたユーザーIDは無効です。',
+        ]);
     }
 }

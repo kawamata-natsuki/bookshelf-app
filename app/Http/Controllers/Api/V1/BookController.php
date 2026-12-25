@@ -105,6 +105,8 @@ class BookController extends Controller
      */
     public function update(UpdateBookRequest $request, Book $book): BookResource
     {
+        $userId = $request->validated('user_id');
+        $user = User::findOrFail($userId);
         $bookData = $request->safe()->except(['genre_ids', 'user_id']);
         $bookData['description'] ??= null;
         $bookData['image_url'] ??= null;
@@ -114,7 +116,8 @@ class BookController extends Controller
         $updatedBook = $this->bookService->update(
             $book,
             $bookData,
-            $genreIds
+            $genreIds,
+            $user
         );
 
         $updatedBook->load('genres');
